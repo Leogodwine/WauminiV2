@@ -5,9 +5,6 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Middleware\PreventBackHistory;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('landing_page');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
@@ -39,4 +36,10 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/services/sunday/{sundayService}', [SundayServiceController::class, 'update'])->name('services.sunday.update');
     Route::delete('/services/sunday/{sundayService}', [SundayServiceController::class, 'destroy'])->name('services.sunday.destroy');
     Route::get('/services/sunday-export/csv', [SundayServiceController::class, 'exportCsv'])->name('services.sunday.export.csv');
+});
+
+
+
+Route::get('/', function () {
+    return view('members.add-members');
 });
