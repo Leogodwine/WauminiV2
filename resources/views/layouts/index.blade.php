@@ -331,10 +331,10 @@
                                     <div class="card-body">
                                         <div class="row">
                                             <div class="col-lg-3 col-md-6 mb-3">
-                                                <button class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center py-3" data-bs-toggle="modal" data-bs-target="#addMemberModal">
+                                                <a class="btn btn-outline-primary w-100 h-100 d-flex flex-column align-items-center justify-content-center py-3" href="{{ route('members.add') }}">
                                                     <i class="fas fa-user-plus fa-2x mb-2"></i>
                                                     <span>Add New Member</span>
-                                                </button>
+                                                </a>
                                             </div>
                                             <div class="col-lg-3 col-md-6 mb-3">
                                                 <button class="btn btn-outline-success w-100 h-100 d-flex flex-column align-items-center justify-content-center py-3">

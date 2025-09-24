@@ -197,6 +197,467 @@
             </div>
             <div id="layoutSidenav_content">
                 <!-- Main section removed -->
+                <main class="container-fluid px-4 py-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-primary d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-user-plus me-2"></i>Add Member <small class="ms-2 text-warning" id="liveMemberId"></small></span>
+                            <div>
+                                <a href="{{ route('members.add') }}" class="btn btn-sm btn-light me-2"><i class="fas fa-user-plus me-1"></i>Add Member</a>
+                                <a href="{{ route('members.view') }}" class="btn btn-sm btn-outline-light"><i class="fas fa-list me-1"></i>All Members</a>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            @if ($errors->any())
+                                <div class="alert alert-danger">
+                                    <ul class="mb-0">
+                                        @foreach ($errors->all() as $error)
+                                            <li>{{ $error }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+
+                            <form id="addMemberForm" method="POST" action="{{ route('members.store') }}" enctype="multipart/form-data">
+                                @csrf
+
+                                <div class="border-bottom pb-3 mb-3">
+                                    <div class="d-flex align-items-center" id="wizardSteps">
+                                        <div class="me-4 wizard-step active" data-step="1">
+                                            <div class="badge rounded-pill step-badge bg-primary">1</div>
+                                            <small class="ms-2 step-label">Personal Information</small>
+                                        </div>
+                                        <div class="me-4 wizard-step" data-step="2">
+                                            <div class="badge rounded-pill step-badge bg-secondary">2</div>
+                                            <small class="ms-2 step-label">Other Information</small>
+                                        </div>
+                                        <div class="wizard-step" data-step="3">
+                                            <div class="badge rounded-pill step-badge bg-secondary">3</div>
+                                            <small class="ms-2 step-label">Children & Guardian</small>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div id="step1">
+                                    <div class="row g-3 mb-3">
+                                        <div class="col-md-4">
+                                            <label class="form-label">Membership Type</label>
+                                        <select name="membership_type" id="membership_type" class="form-select select2" required>
+                                                <option value="">Select type</option>
+                                                <option value="permanent">Permanent</option>
+                                                <option value="temporary">Temporary</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4" id="memberTypeWrapper">
+                                            <label class="form-label">Member Type</label>
+                                            <select name="member_type" id="member_type" class="form-select select2" required>
+                                                <option value="">Select type</option>
+                                                <option value="father">Father</option>
+                                                <option value="mother">Mother</option>
+                                                <option value="independent">Independent Person</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-3 mb-4">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Full Name</label>
+                                            <input type="text" class="form-control" name="full_name" required>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Gender</label>
+                                        <select class="form-select select2" name="gender" required>
+                                                <option value="">Select</option>
+                                                <option value="male">Male</option>
+                                                <option value="female">Female</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Date of Birth</label>
+                                            <input type="date" class="form-control" name="date_of_birth" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">Education Level</label>
+                                        <select class="form-select select2" name="education_level" id="education_level">
+                                                <option value="">Select</option>
+                                                <option value="none">None</option>
+                                                <option value="primary">Primary</option>
+                                                <option value="secondary">Secondary</option>
+                                                <option value="chuo_cha_kati">Chuo cha Kati</option>
+                                                <option value="university">University</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">Profession</label>
+                                            <select class="form-select select2" name="profession" id="profession">
+                                                <option value="">Select</option>
+                                                <option value="none">None</option>
+                                                <option value="Teacher">Teacher</option>
+                                                <option value="Engineer">Engineer</option>
+                                                <option value="Doctor">Doctor</option>
+                                                <option value="Business">Business</option>
+                                                <option value="Farmer">Farmer</option>
+                                                <option value="Student">Student</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">NIDA Number</label>
+                                            <input type="text" class="form-control" name="nida_number">
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-end">
+                                        <button type="button" class="btn btn-primary" id="nextStep1">Next <i class="fas fa-arrow-right ms-1"></i></button>
+                                    </div>
+                                </div>
+
+                                <div id="step2" style="display:none;">
+                                    <div class="row g-3 mb-4">
+                                        <div class="col-md-4">
+                                            <label class="form-label">Phone</label>
+                                            <div class="input-group">
+                                                <span class="input-group-text" id="basic-addon1" style="background:#fff;">
+                                                    <img src="https://flagcdn.com/w20/tz.png" alt="TZ" width="20" height="15" class="me-2">+255
+                                                </span>
+                                                <input type="text" class="form-control" name="phone_number" id="phone_number" placeholder="7XXXXXXXX" required>
+                                            </div>
+                                            <small class="text-muted">Format: +255 7XXXXXXXX (9 digits)</small>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">Email (optional)</label>
+                                            <input type="email" class="form-control" name="email">
+                                        </div>
+                                    </div>
+
+                                    <div class="row g-3 mb-4">
+                                        <div class="col-md-3">
+                                            <label class="form-label">Region</label>
+                                            <select class="form-select select2" id="region" name="region"></select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">District</label>
+                                            <select class="form-select select2" id="district" name="district"></select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Ward</label>
+                                            <select class="form-select select2" id="ward" name="ward"></select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Street</label>
+                                            <input type="text" class="form-control" name="street">
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label">Address</label>
+                                            <textarea class="form-control" rows="2" name="address"></textarea>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label">Tribe</label>
+                                            <select class="form-select select2" id="tribe" name="tribe"></select>
+                                        </div>
+                                        <div class="col-md-3" id="otherTribeWrapper" style="display:none;">
+                                            <label class="form-label">Other Tribe</label>
+                                            <input type="text" class="form-control" name="other_tribe" id="other_tribe" placeholder="Please specify">
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between">
+                                        <button type="button" class="btn btn-secondary" id="prevStep2"><i class="fas fa-arrow-left me-1"></i>Back</button>
+                                        <button type="button" class="btn btn-primary" id="nextStep2">Next <i class="fas fa-arrow-right ms-1"></i></button>
+                                    </div>
+                                </div>
+
+                                <div id="step3" style="display:none;">
+                                    <div id="guardianSection" class="border rounded p-3 mb-4" style="display:none;">
+                                        <h6 class="mb-3"><i class="fas fa-user-shield me-2"></i>Guardian / Responsible Person</h6>
+                                        <div class="row g-3">
+                                            <div class="col-md-4">
+                                                <label class="form-label">Guardian Name</label>
+                                                <input type="text" class="form-control" name="guardian_name" id="guardian_name">
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label">Guardian Phone</label>
+                                                <input type="text" class="form-control" name="guardian_phone" id="guardian_phone">
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label">Relationship</label>
+                                                <select class="form-select" name="guardian_relationship" id="guardian_relationship">
+                                                    <option value="">Select</option>
+                                                    <option value="Parent">Parent</option>
+                                                    <option value="Relative">Relative</option>
+                                                    <option value="Neighbor">Neighbor</option>
+                                                    <option value="Friend">Friend</option>
+                                                    <option value="Other">Other</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div id="childrenSection" class="border rounded p-3 mb-4" style="display:none;">
+                                        <div class="d-flex align-items-center justify-content-between mb-2">
+                                            <h6 class="mb-0"><i class="fas fa-children me-2"></i>Children</h6>
+                                            <small class="text-muted">Max: 4 | Under {{ config('membership.child_max_age', 18) }} years</small>
+                                        </div>
+                                        <div class="row g-3 mb-2">
+                                            <div class="col-md-3">
+                                                <label class="form-label">Number of Children</label>
+                                        <select class="form-select select2" id="children_count" name="children_count">
+                                                    <option value="0" selected>0</option>
+                                                    <option value="1">1</option>
+                                                    <option value="2">2</option>
+                                                    <option value="3">3</option>
+                                                    <option value="4">4</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div id="childrenContainer"></div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between">
+                                        <button type="button" class="btn btn-secondary" id="prevStep3"><i class="fas fa-arrow-left me-1"></i>Back</button>
+                                        <button type="submit" class="btn btn-success"><i class="fas fa-save me-2"></i>Save Member</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </main>
+                <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+                <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+                <script>
+                    (function(){
+                        const membershipTypeEl = document.getElementById('membership_type');
+                        const memberTypeWrapper = document.getElementById('memberTypeWrapper');
+                        const memberTypeEl = document.getElementById('member_type');
+
+                        const childrenSection = document.getElementById('childrenSection');
+                        const childrenCountEl = document.getElementById('children_count');
+                        const childrenContainer = document.getElementById('childrenContainer');
+                        const guardianSection = document.getElementById('guardianSection');
+
+                        // Cascading dropdowns: region -> district -> ward
+                        const regionEl = document.getElementById('region');
+                        const districtEl = document.getElementById('district');
+                        const wardEl = document.getElementById('ward');
+                        fetch('{{ asset('data/locations.json') }}').then(r=>r.json()).then(data=>{
+                            const regions = data.regions || [];
+                            regionEl.innerHTML = '<option value="">Select</option>' + regions.map(r=>`<option value="${r.name}">${r.name}</option>`).join('');
+                            regionEl.addEventListener('change', function(){
+                                const selected = regions.find(x=>x.name===this.value);
+                                const districts = selected? selected.districts: [];
+                                districtEl.innerHTML = '<option value="">Select</option>' + districts.map(d=>`<option value="${d.name}">${d.name}</option>`).join('');
+                                wardEl.innerHTML = '<option value="">Select</option>';
+                                districtEl.dispatchEvent(new Event('change'));
+                            });
+                            districtEl.addEventListener('change', function(){
+                                const selectedRegion = regions.find(x=>x.name===regionEl.value);
+                                const districts = selectedRegion? selectedRegion.districts: [];
+                                const selectedDistrict = districts.find(x=>x.name===this.value);
+                                const wards = selectedDistrict? selectedDistrict.wards: [];
+                                wardEl.innerHTML = '<option value="">Select</option>' + wards.map(w=>`<option value="${w}">${w}</option>`).join('');
+                                // refresh select2
+                                $(wardEl).trigger('change.select2');
+                            });
+                            $('.select2').select2({ width: '100%' });
+                            $(regionEl).on('change', ()=> $(districtEl).trigger('change.select2'));
+                        });
+
+                        // Tribes dataset with "Other" support
+                        const tribeEl = document.getElementById('tribe');
+                        const otherTribeWrapper = document.getElementById('otherTribeWrapper');
+                        fetch('{{ asset('data/tribes.json') }}').then(r=>r.json()).then(data=>{
+                            const tribes = data.tribes || [];
+                            tribeEl.innerHTML = '<option value="">Select</option>' + tribes.map(t=>`<option value="${t}">${t}</option>`).join('');
+                            tribeEl.addEventListener('change', function(){
+                                if(this.value === 'Other'){
+                                    otherTribeWrapper.style.display = '';
+                                } else {
+                                    otherTribeWrapper.style.display = 'none';
+                                }
+                            });
+                            $('.select2').select2({ width: '100%' });
+                        });
+
+                        const step1 = document.getElementById('step1');
+                        const step2 = document.getElementById('step2');
+                        const step3 = document.getElementById('step3');
+                        function setStepActive(step){
+                            document.querySelectorAll('#wizardSteps .wizard-step').forEach(s=>{
+                                const isActive = parseInt(s.getAttribute('data-step')) === step;
+                                const badge = s.querySelector('.step-badge');
+                                s.classList.toggle('active', isActive);
+                                if(badge){
+                                    badge.classList.remove('bg-secondary','bg-primary');
+                                    badge.classList.add(isActive? 'bg-primary':'bg-secondary');
+                                }
+                            });
+                        }
+
+                        document.getElementById('nextStep1').addEventListener('click', function(){
+                            if(!validateStep(1)) { Swal.fire('Validation', 'Please complete required fields in Step 1.', 'warning'); return; }
+                            Swal.fire({ title: 'Great!', text: 'Moving to Other Information', icon: 'success', timer: 800, showConfirmButton: false });
+                            step1.style.display='none'; step2.style.display=''; setStepActive(2);
+                        });
+                        document.getElementById('nextStep2').addEventListener('click', function(){
+                            if(!validateStep(2)) { Swal.fire('Validation', 'Please complete required fields in Step 2.', 'warning'); return; }
+                            Swal.fire({ title: 'Almost there!', text: 'Moving to Children & Guardian', icon: 'success', timer: 800, showConfirmButton: false });
+                            step2.style.display='none'; step3.style.display=''; setStepActive(3);
+                        });
+                        document.getElementById('prevStep2').addEventListener('click', function(){ step2.style.display='none'; step1.style.display=''; setStepActive(1); });
+                        document.getElementById('prevStep3').addEventListener('click', function(){ step3.style.display='none'; step2.style.display=''; setStepActive(2); });
+
+                        function renderChildren(count){
+                            childrenContainer.innerHTML = '';
+                            const max = Math.min(parseInt(count || 0, 10), 4);
+                            for(let i=0;i<max;i++){
+                                const idx = i;
+                                const row = document.createElement('div');
+                                row.className = 'row g-3 mb-2';
+                                row.innerHTML = `
+                                    <div class="col-md-5">
+                                        <label class="form-label">Child ${idx+1} Full Name</label>
+                                        <input type="text" class="form-control child-fullname" name="children[${idx}][full_name]" required>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Gender</label>
+                                        <select class="form-select child-gender" name="children[${idx}][gender]" required>
+                                            <option value="">Select</option>
+                                            <option value="male">Male</option>
+                                            <option value="female">Female</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Date of Birth</label>
+                                        <input type="date" class="form-control child-dob" name="children[${idx}][date_of_birth]" required>
+                                    </div>
+                                `;
+                                childrenContainer.appendChild(row);
+                            }
+                            // attach realtime validation for children
+                            childrenContainer.querySelectorAll('.child-fullname').forEach(el=>{ el.addEventListener('input', ()=> markValid(el, !!el.value.trim())); });
+                            childrenContainer.querySelectorAll('.child-gender').forEach(el=>{ el.addEventListener('change', ()=> markValid(el, !!el.value)); });
+                            childrenContainer.querySelectorAll('.child-dob').forEach(el=>{ el.addEventListener('change', ()=> { const d=new Date(el.value); markValid(el, !!el.value && d<new Date()); }); });
+                        }
+
+                        function updateVisibility(){
+                            const membership = membershipTypeEl.value;
+                            const type = memberTypeEl.value;
+
+                            // Hide member type if temporary
+                            if(membership === 'temporary'){
+                                memberTypeWrapper.style.display = 'none';
+                                memberTypeEl.value = '';
+                            } else {
+                                memberTypeWrapper.style.display = '';
+                            }
+
+                            // Children visible for permanent father/mother and independent persons
+                            if(membership === 'permanent'){
+                                if(type === 'father' || type === 'mother' || type === 'independent'){
+                                    childrenSection.style.display = '';
+                                } else {
+                                    childrenSection.style.display = 'none';
+                                    renderChildren(0);
+                                }
+                            } else {
+                                // Temporary: no children, show guardian
+                                childrenSection.style.display = 'none';
+                                renderChildren(0);
+                            }
+
+                            // Guardian only for temporary
+                            if(membership === 'temporary'){
+                                guardianSection.style.display = '';
+                            } else {
+                                guardianSection.style.display = 'none';
+                            }
+                        }
+
+                        membershipTypeEl.addEventListener('change', updateVisibility);
+                        memberTypeEl.addEventListener('change', updateVisibility);
+                        childrenCountEl.addEventListener('change', function(e){ renderChildren(e.target.value); });
+
+                        // Live member ID display when typing name
+                        const liveIdEl = document.getElementById('liveMemberId');
+                        const nameEl = document.querySelector('input[name="full_name"]');
+                        let cachedId = '';
+                        function refreshMemberId(){
+                            if(!nameEl.value.trim()) { liveIdEl.textContent = ''; return; }
+                            if(cachedId) { liveIdEl.textContent = '('+cachedId+')'; return; }
+                            fetch('{{ route('members.next_id') }}').then(r=>r.json()).then(j=>{ cachedId = j.next_id; liveIdEl.textContent = '('+cachedId+')'; });
+                        }
+                        nameEl.addEventListener('input', refreshMemberId);
+
+                        // Real-time validation
+                        const emailInput = document.querySelector('input[name="email"]');
+                        const phoneLocalInput = document.getElementById('phone_number');
+                        const dobInput = document.querySelector('input[name="date_of_birth"]');
+                        function markValid(el, valid){
+                            el.classList.remove('is-invalid');
+                            el.classList.remove('is-valid');
+                            el.classList.add(valid? 'is-valid':'is-invalid');
+                        }
+                        function validateEmail(){ const v=emailInput.value.trim(); if(!v) return true; const ok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); markValid(emailInput, ok); return ok; }
+                        function validatePhone(){ const v=phoneLocalInput.value.replace(/\s+/g,''); const ok=/^[67][0-9]{8}$/.test(v); markValid(phoneLocalInput, ok); return ok; }
+                        function validateDob(){ const v=dobInput.value; if(!v) return false; const d=new Date(v); const ok=d<new Date(); markValid(dobInput, ok); return ok; }
+                        emailInput.addEventListener('input', validateEmail);
+                        phoneLocalInput.addEventListener('input', validatePhone);
+                        dobInput.addEventListener('change', validateDob);
+
+                        function validateStep(step){
+                            if(step===1){
+                                const req = ['membership_type','member_type','full_name','gender','date_of_birth','education_level','profession'];
+                                let ok=true; req.forEach(n=>{ const el=document.getElementsByName(n)[0]; if(el && (el.offsetParent!==null)) { const v=el.value.trim(); const pass=!!v; markValid(el, pass); ok = ok && pass; }});
+                                ok = ok && validateDob();
+                                return ok;
+                            }
+                            if(step===2){
+                                let ok = validatePhone() & validateEmail();
+                                return !!ok;
+                            }
+                            if(step===3){
+                                // children required when count > 0
+                                let ok = true;
+                                const count = parseInt(childrenCountEl.value||'0',10);
+                                if(count>0){
+                                    childrenContainer.querySelectorAll('.child-fullname').forEach(el=>{ const pass=!!el.value.trim(); markValid(el, pass); ok = ok && pass; });
+                                    childrenContainer.querySelectorAll('.child-gender').forEach(el=>{ const pass=!!el.value; markValid(el, pass); ok = ok && pass; });
+                                    childrenContainer.querySelectorAll('.child-dob').forEach(el=>{ const d=new Date(el.value); const pass=!!el.value && d<new Date(); markValid(el, pass); ok = ok && pass; });
+                                }
+                                return ok;
+                            }
+                            return true;
+                        }
+
+                        updateVisibility();
+
+                        // On submit, place +255 prefix into value
+                        document.getElementById('addMemberForm').addEventListener('submit', function(){
+                            if(!validateStep(1) || !validateStep(2) || !validateStep(3)){
+                                Swal.fire('Validation', 'Please correct the highlighted fields.', 'error');
+                                event.preventDefault();
+                                return false;
+                            }
+                            const v = phoneLocalInput.value.replace(/\s+/g,'');
+                            if(v && /^[67][0-9]{8}$/.test(v)){
+                                phoneLocalInput.value = '+255' + v;
+                            }
+                        });
+
+                        // realtime validation for text/select inputs in steps 1 & 2
+                        const fullNameEl = document.getElementsByName('full_name')[0];
+                        fullNameEl.addEventListener('input', ()=> markValid(fullNameEl, fullNameEl.value.trim().length>=2));
+                        document.getElementsByName('gender')[0].addEventListener('change', (e)=> markValid(e.target, !!e.target.value));
+                        document.getElementsByName('membership_type')[0].addEventListener('change', (e)=> markValid(e.target, !!e.target.value));
+                        document.getElementsByName('member_type')[0].addEventListener('change', (e)=> markValid(e.target, !!e.target.value || document.getElementsByName('membership_type')[0].value==='temporary'));
+                        document.getElementsByName('education_level')[0].addEventListener('change', (e)=> markValid(e.target, !!e.target.value));
+                        document.getElementsByName('profession')[0].addEventListener('change', (e)=> markValid(e.target, !!e.target.value));
+                        document.getElementsByName('region')[0].addEventListener('change', (e)=> markValid(e.target, !!e.target.value));
+                        document.getElementsByName('district')[0].addEventListener('change', (e)=> markValid(e.target, !!e.target.value));
+                        document.getElementsByName('ward')[0].addEventListener('change', (e)=> markValid(e.target, !!e.target.value));
+
+                        // Initialize Select2 on static selects too
+                        $('.select2').select2({ width: '100%' });
+                    })();
+                </script>
                 <footer class="bg-dark text-light py-4 mt-auto">
                   <div class="container px-4">
                     <div class="row align-items-center">

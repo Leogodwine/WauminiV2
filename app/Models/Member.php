@@ -12,11 +12,18 @@ class Member extends Model
 
     protected $fillable = [
         'member_id',
+        'member_type',           // father, mother, independent
+        'membership_type',       // permanent, temporary
         'full_name',
         'email',
         'phone_number',
         'date_of_birth',
         'gender',
+        'education_level',       // primary, secondary, chuo_cha_kati, university
+        'profession',
+        'guardian_name',
+        'guardian_phone',
+        'guardian_relationship',
         'nida_number',
         'tribe',
         'other_tribe',
@@ -33,6 +40,11 @@ class Member extends Model
     protected $casts = [
         'date_of_birth' => 'date',
     ];
+
+    public function children()
+    {
+        return $this->hasMany(Child::class);
+    }
 
     /**
      * Generate a unique member ID

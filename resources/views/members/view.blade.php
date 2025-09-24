@@ -2,6 +2,45 @@
 <html lang="en">
     <head>
         <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <title>Members</title>
+        <link href="{{ asset('assets/css/bootstrap.min.css') }}" rel="stylesheet" />
+        <link href="{{ asset('css/styles.css') }}" rel="stylesheet" />
+    </head>
+    <body class="sb-nav-fixed">
+        @include('partials.nav-sidebar')
+        <div id="layoutSidenav_content">
+            <main class="container-fluid px-4 py-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">Members</h4>
+                    <a href="{{ route('members.add') }}" class="btn btn-primary"><i class="fas fa-user-plus me-2"></i>Add Member</a>
+                </div>
+                <ul class="nav nav-tabs" id="memberTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="permanent-tab" data-bs-toggle="tab" data-bs-target="#permanent" type="button" role="tab">Permanent</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="temporary-tab" data-bs-toggle="tab" data-bs-target="#temporary" type="button" role="tab">Temporary</button>
+                    </li>
+                </ul>
+                <div class="tab-content border-bottom border-start border-end p-3" id="memberTabsContent">
+                    <div class="tab-pane fade show active" id="permanent" role="tabpanel">
+                        @include('members.partials.table', ['members' => $members->where('membership_type','permanent')])
+                    </div>
+                    <div class="tab-pane fade" id="temporary" role="tabpanel">
+                        @include('members.partials.table', ['members' => $members->where('membership_type','temporary')])
+                    </div>
+                </div>
+            </main>
+        </div>
+        <script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
+    </body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <meta name="description" content="" />

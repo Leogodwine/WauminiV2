@@ -8,31 +8,68 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
+use Carbon\Carbon;
+use App\Models\Child;
+use App\Models\DeletedMember;
 
 class MemberController extends Controller
 {
+    public function create()
+    {
+        return view('members.add-members');
+    }
+
+    public function nextId()
+    {
+        return response()->json(['next_id' => Member::generateMemberId()]);
+    }
+
     public function store(Request $request)
     {
         // Debug: Log received data
         \Log::info('Received member data:', $request->all());
+
+        $childMaxAge = config('membership.child_max_age', 18);
         
         // Validation rules
         $rules = [
+            'member_type' => ['required_if:membership_type,permanent', Rule::in(['father','mother','independent',''])],
+            'membership_type' => ['required', Rule::in(['permanent','temporary'])],
+
             'full_name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'phone_number' => 'required|string|max:20',
+            'email' => 'nullable|email|max:255',
+            'phone_number' => ['required','string','max:20','regex:/^\+255[67][0-9]{8}$/'],
             'date_of_birth' => 'required|date|before:today',
             'gender' => 'required|in:male,female',
+
+            'education_level' => ['nullable', Rule::in(['none','primary','secondary','chuo_cha_kati','university'])],
+            'profession' => ['nullable','string','max:100'],
+
+            // Guardian for temporary members
+            'guardian_name' => 'nullable|required_if:membership_type,temporary|string|max:255',
+            'guardian_phone' => 'nullable|required_if:membership_type,temporary|string|max:20',
+            'guardian_relationship' => 'nullable|required_if:membership_type,temporary|string|max:100',
+
+            // Children
+            'children_count' => 'nullable|integer|min:0|max:4',
+            'children' => 'nullable|array',
+            'children.*.full_name' => 'required_with:children|string|max:255',
+            'children.*.gender' => ['required_with:children', Rule::in(['male','female'])],
+            'children.*.date_of_birth' => 'required_with:children|date|before_or_equal:today',
+
+            // Existing address fields remain
             'nida_number' => 'nullable|string|max:20',
-            'tribe' => 'required|string|max:100',
-            'other_tribe' => 'nullable|required_if:tribe,Other|string|max:100',
-            'region' => 'required|string|max:100',
-            'district' => 'required|string|max:100',
-            'ward' => 'required|string|max:100',
-            'street' => 'required|string|max:255',
-            'address' => 'required|string',
-            'living_with_family' => 'required|in:yes,no',
-            'family_relationship' => 'nullable|required_if:living_with_family,yes|string|max:100',
+            'tribe' => 'nullable|string|max:100',
+            'other_tribe' => 'nullable|string|max:100',
+            'region' => 'nullable|string|max:100',
+            'district' => 'nullable|string|max:100',
+            'ward' => 'nullable|string|max:100',
+            'street' => 'nullable|string|max:255',
+            'address' => 'nullable|string',
+            'living_with_family' => 'nullable|in:yes,no',
+            'family_relationship' => 'nullable|string|max:100',
+
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ];
 
@@ -62,12 +99,44 @@ class MemberController extends Controller
         // Validate the request
         $validator = Validator::make($request->all(), $rules, $messages);
 
+        $validator->after(function($v) use ($request, $childMaxAge) {
+            $count = (int) $request->input('children_count', 0);
+            if ($request->input('membership_type') === 'permanent') {
+                if ($count > 0) {
+                    $children = $request->input('children', []);
+                    for ($i = 0; $i < $count; $i++) {
+                        if (!isset($children[$i]['full_name']) || trim($children[$i]['full_name']) === '') {
+                            $v->errors()->add("children.$i.full_name", 'Child full name is required.');
+                        }
+                        if (!isset($children[$i]['gender']) || !in_array($children[$i]['gender'], ['male','female'])) {
+                            $v->errors()->add("children.$i.gender", 'Child gender is required.');
+                        }
+                        if (!isset($children[$i]['date_of_birth']) || empty($children[$i]['date_of_birth'])) {
+                            $v->errors()->add("children.$i.date_of_birth", 'Child date of birth is required.');
+                        } else {
+                            try {
+                                $age = Carbon::parse($children[$i]['date_of_birth'])->age;
+                                if ($age > $childMaxAge) {
+                                    $v->errors()->add("children.$i.date_of_birth", "Child age exceeds maximum ({$childMaxAge}).");
+                                }
+                            } catch (\Exception $e) {
+                                $v->errors()->add("children.$i.date_of_birth", 'Invalid child date of birth.');
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
         if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed.',
-                'errors' => $validator->errors()
-            ], 422);
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validation failed.',
+                    'errors' => $validator->errors()
+                ], 422);
+            }
+            return back()->withErrors($validator)->withInput();
         }
 
         try {
@@ -83,11 +152,18 @@ class MemberController extends Controller
             // Create member
             $member = Member::create([
                 'member_id' => $memberId,
+                'member_type' => $request->member_type,
+                'membership_type' => $request->membership_type,
                 'full_name' => $request->full_name,
                 'email' => $request->email,
                 'phone_number' => $request->phone_number,
                 'date_of_birth' => $request->date_of_birth,
                 'gender' => $request->gender,
+                'education_level' => $request->education_level,
+                'profession' => $request->profession,
+                'guardian_name' => $request->guardian_name,
+                'guardian_phone' => $request->guardian_phone,
+                'guardian_relationship' => $request->guardian_relationship,
                 'nida_number' => $request->nida_number,
                 'tribe' => $request->tribe,
                 'other_tribe' => $request->other_tribe,
@@ -101,22 +177,52 @@ class MemberController extends Controller
                 'profile_picture' => $profilePicturePath,
             ]);
 
+            // Children creation with age check
+            $children = [];
+            if ($request->filled('children')) {
+                foreach ($request->children as $childData) {
+                    $age = Carbon::parse($childData['date_of_birth'])->age;
+                    if ($age > $childMaxAge) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => "Child age exceeds maximum ({$childMaxAge}).",
+                            'errors' => ['children' => ["Child age exceeds maximum ({$childMaxAge})."]]
+                        ], 422);
+                    }
+                    $children[] = new Child([
+                        'full_name' => $childData['full_name'],
+                        'gender' => $childData['gender'],
+                        'date_of_birth' => $childData['date_of_birth'],
+                    ]);
+                }
+                if (!empty($children)) {
+                    $member->children()->saveMany($children);
+                }
+            }
+
             // Get updated total members count
             $totalMembers = Member::count();
 
+            if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
                 'message' => "Member registered successfully! Member ID: {$memberId}",
                 'member' => $member,
                 'totalMembers' => $totalMembers
             ], 201);
+            }
+
+            return redirect()->route('members.view')->with('success', "Member registered successfully! ID: {$memberId}");
 
         } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'An error occurred while registering the member.',
-                'error' => $e->getMessage()
-            ], 500);
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'An error occurred while registering the member.',
+                    'error' => $e->getMessage()
+                ], 500);
+            }
+            return back()->withInput()->with('error', 'An error occurred while registering the member.');
         }
     }
 
@@ -210,6 +316,24 @@ public function destroy(Member $member)
 {
     $member->delete();
     return response()->json(['success' => true, 'message' => 'Member deleted successfully']);
+}
+
+public function archive(Request $request, Member $member)
+{
+    $validated = $request->validate([
+        'reason' => 'required|string|max:500',
+    ]);
+
+    DeletedMember::create([
+        'member_id' => $member->id,
+        'member_snapshot' => $member->toArray(),
+        'reason' => $validated['reason'],
+        'deleted_at_actual' => now(),
+    ]);
+
+    $member->delete();
+
+    return response()->json(['success' => true, 'message' => 'Member archived successfully']);
 }
 
 public function exportCsv(Request $request)
